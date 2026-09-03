@@ -1,4 +1,27 @@
-# Velvet Chili Restaurant POS
+<p align="center">
+  <img src="https://img.shields.io/badge/WordPress-7.1%2B-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress 7.1+"/>
+  <img src="https://img.shields.io/badge/PHP-8.0%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.0+"/>
+  <img src="https://img.shields.io/badge/MySQL-5.6%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 5.6+"/>
+  <img src="https://img.shields.io/badge/Stable-1.0.0-27AE60?style=for-the-badge" alt="Stable 1.0.0"/>
+  <img src="https://img.shields.io/badge/License-GPLv2%20or%20later-6e4b3a?style=for-the-badge" alt="License GPLv2"/>
+</p>
+
+<h1 align="center">🍔 Velvet Chili Restaurant POS</h1>
+
+<p align="center">
+  <b>Complete restaurant Point of Sale (POS)</b> with inventory, order management, and sales tracking for food businesses.
+</p>
+
+---
+
+## Requirements
+
+| Requirement | Minimum |
+|-------------|---------|
+| 🟢 **WordPress** | 7.1 or higher |
+| 🟢 **PHP** | 8.0 or higher (recommended 8.0+) |
+| 🟢 **MySQL** | 5.6 or higher / MariaDB 10.0+ |
+| 🟢 **Browser** | Modern browser (Chrome, Firefox, Edge, Safari) |
 
 **Contributors:** obydullah  
 **Donate link:** https://obydullah.com  
@@ -10,8 +33,6 @@
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** velvet-chili-restaurant-pos  
 **Domain Path:** /languages
-
-Complete restaurant Point of Sale (POS) with inventory, order management, and sales tracking for food businesses.
 
 ---
 
