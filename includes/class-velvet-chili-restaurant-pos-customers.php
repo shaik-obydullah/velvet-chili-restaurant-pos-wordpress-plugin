@@ -388,6 +388,9 @@ class Velvet_Chili_Restaurant_POS_Customers
         if (!wp_verify_nonce($nonce, 'vcrpos_add_customer')) {
             wp_send_json_error(__('Security verification failed', 'velvet-chili-restaurant-pos'));
         }
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_customers')) {
+            wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
+        }
 
         // Unslash and sanitize input
         $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
@@ -450,6 +453,9 @@ class Velvet_Chili_Restaurant_POS_Customers
         if (!wp_verify_nonce($nonce, 'vcrpos_edit_customer')) {
             wp_send_json_error(__('Security verification failed', 'velvet-chili-restaurant-pos'));
         }
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_customers')) {
+            wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
+        }
 
         $id = intval($_POST['id'] ?? 0);
         // Unslash and sanitize input
@@ -510,6 +516,9 @@ class Velvet_Chili_Restaurant_POS_Customers
         if (!wp_verify_nonce($nonce, 'vcrpos_delete_customer')) {
             wp_send_json_error(__('Security verification failed', 'velvet-chili-restaurant-pos'));
         }
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_customers')) {
+            wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
+        }
 
         $id = intval($_POST['id'] ?? 0);
 
@@ -556,4 +565,4 @@ class Velvet_Chili_Restaurant_POS_Customers
 
         wp_cache_delete('vcrpos_customer_email_', self::CACHE_GROUP);
     }
-}
+}

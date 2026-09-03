@@ -36,6 +36,7 @@
           get_sales: vcrposSalesData.nonce_get_sales || "",
           print_sale: vcrposSalesData.nonce_print_sale || "",
           delete_sale: vcrposSalesData.nonce_delete_sale || "",
+          cancel_sale: vcrposSalesData.nonce_cancel_sale || "",
         };
         this.config.currencyTemplate = vcrposSalesData.currency_template || "";
         this.config.shopInfo = vcrposSalesData.shop_info || {};
@@ -63,6 +64,7 @@
         self.config.saleType = $("#sale-type").val();
         self.config.saleStatus = $("#sale-status").val();
         self.config.currentPage = 1;
+        self.updateExportLink();
         self.loadVELVET_CHILISales();
       });
 
@@ -79,6 +81,7 @@
         self.config.saleType = "";
         self.config.saleStatus = "";
         self.config.currentPage = 1;
+        self.updateExportLink();
         self.loadVELVET_CHILISales();
       });
 
@@ -89,6 +92,7 @@
 
         self.config.searchTimeout = setTimeout(() => {
           self.config.currentPage = 1;
+          self.updateExportLink();
           self.loadVELVET_CHILISales();
         }, 500);
       });
@@ -157,6 +161,11 @@
       $(document).on("click", ".pos-action.delete", function () {
         self.handleDeleteSale(this);
       });
+
+      // Cancel/refund sale (delegated)
+      $(document).on("click", ".pos-action.cancel", function () {
+        self.handleCancelSale(this);
+      });
     },
 
     /**
@@ -196,8 +205,7 @@
     /**
      * Update pagination UI
      */
-    updatePagination: function (pagination) {
-      // Use total_pages from server response or calculate it
+    updatePagination: function (pagination) {      // Use total_pages from server response or calculate it
       this.config.totalPages =
         pagination.total_pages ||
         Math.ceil(pagination.total / pagination.per_page);
@@ -221,6 +229,29 @@
         "disabled",
         this.config.currentPage === this.config.totalPages,
       );
+    },
+
+    /**
+     * Get the admin-post.php base URL derived from the localized ajaxUrl
+     */
+    getAdminPostUrl: function () {
+      if (!this.config.ajaxUrl) return "/wp-admin/admin-post.php";
+      return this.config.ajaxUrl.replace("admin-ajax.php", "admin-post.php");
+    },
+
+    /**
+     * Update the CSV export link to reflect the current filters
+     */
+    updateExportLink: function () {
+      let base = this.getAdminPostUrl() + "?action=vcrpos_export_sales_csv";
+      let params = new URLSearchParams();
+      if (this.config.currentSearch)
+        params.set("search", this.config.currentSearch);
+      if (this.config.dateFrom) params.set("date_from", this.config.dateFrom);
+      if (this.config.dateTo) params.set("date_to", this.config.dateTo);
+      if (this.config.saleType) params.set("sale_type", this.config.saleType);
+      if (this.config.saleStatus) params.set("status", this.config.saleStatus);
+      $("#export-csv").attr("href", base + (params.toString() ? "&" + params.toString() : ""));
     },
 
     /**
@@ -354,22 +385,40 @@
               );
 
               // Actions column
-              row.append(
-                $("<td>")
-                  .addClass("pos-row-actions")
-                  .append(
-                    $("<button>")
-                      .addClass("pos-action print")
-                      .text(self.config.strings.print || "Print")
-                      .attr("data-id", sale.id),
-                  )
-                  .append(
-                    $("<button>")
-                      .addClass("pos-action delete")
-                      .text(self.config.strings.delete || "Delete")
-                      .attr("data-id", sale.id),
-                  ),
+              let actionsCell = $("<td>").addClass("pos-row-actions");
+              actionsCell.append(
+                $("<button>")
+                  .addClass("pos-action print")
+                  .text(self.config.strings.print || "Print")
+                  .attr("data-id", sale.id),
               );
+              if (sale.status === "completed") {
+                actionsCell.append(
+                  $("<button>")
+                    .addClass("pos-action cancel")
+                    .text(self.config.strings.cancel || "Cancel / Refund")
+                    .attr("data-id", sale.id),
+                );
+              }
+              actionsCell.append(
+                $("<button>")
+                  .addClass("pos-action delete")
+                  .text(self.config.strings.delete || "Delete")
+                  .attr("data-id", sale.id),
+              );
+              $("<a>")
+                .attr(
+                  "href",
+                  self.getAdminPostUrl() +
+                    "?action=vcrpos_download_sale_pdf&sale_id=" +
+                    sale.id,
+                )
+                .attr("target", "_blank")
+                .attr("rel", "noopener")
+                .addClass("pos-action pdf")
+                .text(self.config.strings.pdf || "PDF")
+                .appendTo(actionsCell);
+              row.append(actionsCell);
 
               tbody.append(row);
             });
@@ -714,6 +763,51 @@
             });
         },
         "Confirm Delete",
+      );
+    },
+
+    /**
+     * Handle cancel/refund sale
+     */
+    handleCancelSale: function (button) {
+      var self = this;
+      var $button = $(button);
+      var originalText = $button.text();
+      var id = $button.closest("tr").data("sale-id");
+
+      showLimeConfirm(
+        self.config.strings.confirmCancel ||
+          "Are you sure you want to cancel/refund this sale? Stock will be restored.",
+        function onYes() {
+          $button
+            .prop("disabled", true)
+            .text(self.config.strings.canceling || "Canceling...");
+
+          $.post(self.config.ajaxUrl, {
+            action: "vcrpos_cancel_sale",
+            id: id,
+            nonce: self.config.nonces.cancel_sale,
+          })
+            .done(function (res) {
+              if (res.success) {
+                self.loadVELVET_CHILISales();
+                showLimeModal(res.data, "Success");
+              } else {
+                showLimeModal(res.data, "Error");
+              }
+            })
+            .fail(function () {
+              showLimeModal(
+                self.config.strings.request_failed ||
+                  "Request failed. Please try again.",
+                "Error",
+              );
+            })
+            .always(function () {
+              $button.prop("disabled", false).text(originalText);
+            });
+        },
+        self.config.strings.cancel || "Cancel / Refund",
       );
     },
   };

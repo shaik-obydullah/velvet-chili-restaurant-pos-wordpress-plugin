@@ -20,7 +20,10 @@ class Velvet_Chili_Restaurant_POS_Settings
 
     public function register_settings()
     {
-        register_setting('vcrpos_settings_group', 'vcrpos_settings', array($this, 'sanitize_settings'));
+        register_setting('vcrpos_settings_group', 'vcrpos_settings', array(
+            'type' => 'array',
+            'sanitize_callback' => array($this, 'sanitize_settings'),
+        ));
 
         // General Settings Section
         add_settings_section(
@@ -291,7 +294,7 @@ class Velvet_Chili_Restaurant_POS_Settings
 
     public function render_page()
     {
-        if (!current_user_can('manage_options')) {
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_settings')) {
             wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'velvet-chili-restaurant-pos'));
         }
 

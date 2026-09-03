@@ -84,7 +84,7 @@ if (!class_exists('Velvet_Chili_Restaurant_POS_Handler')) {
             add_menu_page(
                 __('Restaurant POS', 'velvet-chili-restaurant-pos'),
                 __('Restaurant POS', 'velvet-chili-restaurant-pos'),
-                'manage_options',
+                'vcrpos_view_dashboard',
                 'velvet-chili-restaurant-pos',
                 [$this->dashboard, 'render_page'],
                 'dashicons-store',
@@ -92,16 +92,16 @@ if (!class_exists('Velvet_Chili_Restaurant_POS_Handler')) {
             );
 
             $submenus = [
-                'velvet-chili-restaurant-pos' => [__('Dashboard', 'velvet-chili-restaurant-pos'), $this->dashboard],
-                'velvet-chili-restaurant-pos-categories' => [__('Categories', 'velvet-chili-restaurant-pos'), $this->categories],
-                'velvet-chili-restaurant-pos-products' => [__('Products', 'velvet-chili-restaurant-pos'), $this->products],
-                'velvet-chili-restaurant-pos-stocks' => [__('Stocks', 'velvet-chili-restaurant-pos'), $this->stocks],
-                'velvet-chili-restaurant-pos-stock_adjustments' => [__('Stock Adjustments', 'velvet-chili-restaurant-pos'), $this->stock_adjustments],
-                'velvet-chili-restaurant-pos-customers' => [__('Customers', 'velvet-chili-restaurant-pos'), $this->customers],
-                'velvet-chili-restaurant-pos-area' => [__('POS', 'velvet-chili-restaurant-pos'), $this->pos],
-                'velvet-chili-restaurant-pos-sales' => [__('Sales', 'velvet-chili-restaurant-pos'), $this->sales],
-                'velvet-chili-restaurant-pos-accounting' => [__('Accounting', 'velvet-chili-restaurant-pos'), $this->accounting],
-                'velvet-chili-restaurant-pos-settings' => [__('Settings', 'velvet-chili-restaurant-pos'), $this->settings],
+                'velvet-chili-restaurant-pos' => [__('Dashboard', 'velvet-chili-restaurant-pos'), $this->dashboard, 'vcrpos_view_dashboard'],
+                'velvet-chili-restaurant-pos-categories' => [__('Categories', 'velvet-chili-restaurant-pos'), $this->categories, 'vcrpos_manage_products'],
+                'velvet-chili-restaurant-pos-products' => [__('Products', 'velvet-chili-restaurant-pos'), $this->products, 'vcrpos_manage_products'],
+                'velvet-chili-restaurant-pos-stocks' => [__('Stocks', 'velvet-chili-restaurant-pos'), $this->stocks, 'vcrpos_manage_products'],
+                'velvet-chili-restaurant-pos-stock_adjustments' => [__('Stock Adjustments', 'velvet-chili-restaurant-pos'), $this->stock_adjustments, 'vcrpos_manage_products'],
+                'velvet-chili-restaurant-pos-customers' => [__('Customers', 'velvet-chili-restaurant-pos'), $this->customers, 'vcrpos_manage_customers'],
+                'velvet-chili-restaurant-pos-area' => [__('POS', 'velvet-chili-restaurant-pos'), $this->pos, 'vcrpos_manage_sales'],
+                'velvet-chili-restaurant-pos-sales' => [__('Sales', 'velvet-chili-restaurant-pos'), $this->sales, 'vcrpos_manage_sales'],
+                'velvet-chili-restaurant-pos-accounting' => [__('Accounting', 'velvet-chili-restaurant-pos'), $this->accounting, 'vcrpos_manage_sales'],
+                'velvet-chili-restaurant-pos-settings' => [__('Settings', 'velvet-chili-restaurant-pos'), $this->settings, 'vcrpos_manage_settings'],
             ];
 
             foreach ($submenus as $slug => $data) {
@@ -109,7 +109,7 @@ if (!class_exists('Velvet_Chili_Restaurant_POS_Handler')) {
                     'velvet-chili-restaurant-pos',
                     $data[0],
                     $data[0],
-                    'manage_options',
+                    $data[2],
                     $slug,
                     [$data[1], 'render_page']
                 );
@@ -488,6 +488,7 @@ if (!class_exists('Velvet_Chili_Restaurant_POS_Handler')) {
                             'nonce_get_sales' => wp_create_nonce('vcrpos_get_sales'),
                             'nonce_print_sale' => wp_create_nonce('vcrpos_print_sale'),
                             'nonce_delete_sale' => wp_create_nonce('vcrpos_delete_sale'),
+                            'nonce_cancel_sale' => wp_create_nonce('vcrpos_cancel_sale'),
                             'currency_template' => $currency_template,
                             'shop_info' => $shop_info,
                             'strings' => [
@@ -501,10 +502,14 @@ if (!class_exists('Velvet_Chili_Restaurant_POS_Handler')) {
                                 'saved' => __('Saved', 'velvet-chili-restaurant-pos'),
                                 'print' => __('Print', 'velvet-chili-restaurant-pos'),
                                 'delete' => __('Delete', 'velvet-chili-restaurant-pos'),
+                                'pdf' => __('PDF', 'velvet-chili-restaurant-pos'),
+                                'cancel' => __('Cancel / Refund', 'velvet-chili-restaurant-pos'),
                                 'cannot_print' => __('Cannot print: No sale ID available', 'velvet-chili-restaurant-pos'),
                                 'error' => __('Error:', 'velvet-chili-restaurant-pos'),
                                 'request_failed' => __('Request failed:', 'velvet-chili-restaurant-pos'),
                                 'confirm_delete' => __('Are you sure you want to delete this sale? This action cannot be undone.', 'velvet-chili-restaurant-pos'),
+                                'confirm_cancel' => __('Are you sure you want to cancel/refund this sale? Stock will be restored.', 'velvet-chili-restaurant-pos'),
+                                'canceling' => __('Canceling...', 'velvet-chili-restaurant-pos'),
                                 'deleting' => __('Deleting...', 'velvet-chili-restaurant-pos'),
                                 'delete_failed' => __('Delete request failed. Please try again.', 'velvet-chili-restaurant-pos'),
 

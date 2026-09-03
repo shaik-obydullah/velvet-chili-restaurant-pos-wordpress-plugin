@@ -65,6 +65,7 @@
         self.config.dateFrom = $("#date-from").val();
         self.config.dateTo = $("#date-to").val();
         self.config.currentPage = 1;
+        self.updateExportLink();
         self.loadAccountingEntries();
       });
 
@@ -75,6 +76,7 @@
         self.config.dateFrom = "";
         self.config.dateTo = "";
         self.config.currentPage = 1;
+        self.updateExportLink();
         self.loadAccountingEntries();
       });
 
@@ -196,6 +198,23 @@
       $("#entry-date").val(this.config.currentDate);
       $("#in-amount").focus();
       this.setButtonLoading(false);
+    },
+
+    /**
+     * Update the CSV export link to reflect the current date filter
+     */
+    updateExportLink: function () {
+      let base = this.config.ajaxUrl.replace(
+        "admin-ajax.php",
+        "admin-post.php?action=vcrpos_export_accounting_csv",
+      );
+      let params = new URLSearchParams();
+      if (this.config.dateFrom) params.set("date_from", this.config.dateFrom);
+      if (this.config.dateTo) params.set("date_to", this.config.dateTo);
+      $("#export-csv").attr(
+        "href",
+        base + (params.toString() ? "&" + params.toString() : ""),
+      );
     },
 
     /**

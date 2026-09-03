@@ -16,6 +16,7 @@ class Velvet_Chili_Restaurant_POS_Accounting
         add_action('wp_ajax_vcrpos_add_accounting_entry', array($this, 'ajax_add_vcrpos_accounting_entry'));
         add_action('wp_ajax_vcrpos_get_accounting_entries', array($this, 'ajax_get_vcrpos_accounting_entries'));
         add_action('wp_ajax_vcrpos_delete_accounting_entry', array($this, 'ajax_delete_vcrpos_accounting_entry'));
+        add_action('admin_post_vcrpos_export_accounting_csv', array($this, 'export_vcrpos_accounting_csv'));
     }
 
     /**
@@ -177,6 +178,10 @@ class Velvet_Chili_Restaurant_POS_Accounting
                                         class="btn btn-sm btn-outline-secondary ml-1">
                                         <?php esc_html_e('Reset', 'velvet-chili-restaurant-pos'); ?>
                                     </button>
+                                    <a href="<?php echo esc_url(admin_url('admin-post.php?action=vcrpos_export_accounting_csv')); ?>"
+                                        id="export-csv" class="btn btn-sm btn-success ml-1">
+                                        <?php esc_html_e('Export CSV', 'velvet-chili-restaurant-pos'); ?>
+                                    </a>
                                 </div>
                             </div>
                             <div class="form-text">
@@ -263,7 +268,7 @@ class Velvet_Chili_Restaurant_POS_Accounting
         }
 
         // Check capabilities
-        if (!current_user_can('manage_options')) {
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_sales')) {
             wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
         }
 
@@ -364,7 +369,7 @@ class Velvet_Chili_Restaurant_POS_Accounting
         }
 
         // Check capabilities
-        if (!current_user_can('manage_options')) {
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_sales')) {
             wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
         }
 
@@ -414,7 +419,7 @@ class Velvet_Chili_Restaurant_POS_Accounting
         }
 
         // Check capabilities
-        if (!current_user_can('manage_options')) {
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_sales')) {
             wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
         }
 
@@ -433,5 +438,65 @@ class Velvet_Chili_Restaurant_POS_Accounting
         }
 
         wp_send_json_success(__('Accounting entry deleted successfully', 'velvet-chili-restaurant-pos'));
+    }
+
+    /** Export accounting entries to CSV */
+    public function export_vcrpos_accounting_csv()
+    {
+        if (!current_user_can('manage_options') && !current_user_can('vcrpos_manage_sales')) {
+            wp_die(esc_html__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
+        }
+
+        global $wpdb;
+        $table = $this->get_table_name();
+
+        $date_from = isset($_GET['date_from']) ? sanitize_text_field(wp_unslash($_GET['date_from'])) : '';
+        $date_to = isset($_GET['date_to']) ? sanitize_text_field(wp_unslash($_GET['date_to'])) : '';
+
+        $where_clause = '1=1';
+        $prepare_args = array();
+
+        if (!empty($date_from)) {
+            $where_clause .= ' AND DATE(created_at) >= %s';
+            $prepare_args[] = $date_from;
+        }
+        if (!empty($date_to)) {
+            $where_clause .= ' AND DATE(created_at) <= %s';
+            $prepare_args[] = $date_to;
+        }
+
+        $query = "SELECT * FROM {$table} WHERE {$where_clause} ORDER BY created_at DESC";
+        if (!empty($prepare_args)) {
+            $query = $wpdb->prepare($query, $prepare_args);
+        }
+
+        $entries = $wpdb->get_results($query);
+
+        $filename = 'vcrpos-accounting-' . gmdate('Y-m-d-His') . '.csv';
+
+        nocache_headers();
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        echo "\xEF\xBB\xBF"; // UTF-8 BOM for Excel compatibility
+
+        $csv = fopen('php://output', 'w');
+        fputcsv($csv, array(
+            __('Date', 'velvet-chili-restaurant-pos'),
+            __('Description', 'velvet-chili-restaurant-pos'),
+            __('Income', 'velvet-chili-restaurant-pos'),
+            __('Expense', 'velvet-chili-restaurant-pos'),
+        ));
+
+        foreach ($entries as $entry) {
+            fputcsv($csv, array(
+                $this->format_date($entry->created_at),
+                $entry->description,
+                $entry->in_amount,
+                $entry->out_amount,
+            ));
+        }
+        fclose($csv);
+
+        exit;
     }
 }

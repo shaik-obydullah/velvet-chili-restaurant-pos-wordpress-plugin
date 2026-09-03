@@ -473,6 +473,9 @@ class Velvet_Chili_Restaurant_POS_Stocks
         if (!wp_verify_nonce($nonce, 'vcrpos_add_stock')) {
             wp_send_json_error(__('Security verification failed', 'velvet-chili-restaurant-pos'));
         }
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_products')) {
+            wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
+        }
 
         global $wpdb;
         $stock_table = $wpdb->prefix . 'velvet_chili_stocks';
@@ -557,6 +560,9 @@ class Velvet_Chili_Restaurant_POS_Stocks
         if (!wp_verify_nonce($nonce, 'vcrpos_delete_stock')) {
             wp_send_json_error(__('Security verification failed', 'velvet-chili-restaurant-pos'));
         }
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_products')) {
+            wp_send_json_error(__('Insufficient permissions', 'velvet-chili-restaurant-pos'));
+        }
 
         global $wpdb;
         $table = $wpdb->prefix . 'velvet_chili_stocks';
@@ -610,4 +616,4 @@ class Velvet_Chili_Restaurant_POS_Stocks
             $wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", '_transient_timeout_vcrpos_products_without_stock%')
         );
     }
-}
+}

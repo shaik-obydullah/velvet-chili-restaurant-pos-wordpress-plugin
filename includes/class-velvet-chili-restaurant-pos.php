@@ -1,9 +1,5 @@
 <?php
 
-define('WP_DEBUG', true);
-define('WP_DEBUG_LOG', true);
-define('WP_DEBUG_DISPLAY', false); // keep false for production
-
 /**
  * Point of Sales (POS)
  *
@@ -378,7 +374,7 @@ class Velvet_Chili_Restaurant_POS
         check_ajax_referer('vcrpos_get_products_by_category', 'nonce');
         global $wpdb;
 
-        if (!current_user_can('manage_options')) {
+        if (!Velvet_Chili_Restaurant_POS_Helpers::current_user_can('vcrpos_manage_sales')) {
             wp_send_json_error('Unauthorized access');
         }
 

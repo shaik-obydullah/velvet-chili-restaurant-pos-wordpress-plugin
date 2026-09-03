@@ -171,6 +171,63 @@ class Velvet_Chili_Restaurant_POS_Activator
         update_option('vcrpos_tax_rate', '0');
         update_option('vcrpos_vat_rate', '0');
 
+        self::setup_roles_and_caps();
+
         flush_rewrite_rules();
+    }
+
+    /**
+     * Register custom roles and grant POS capabilities.
+     *
+     * Capabilities used across the plugin:
+     * - vcrpos_view_dashboard
+     * - vcrpos_manage_products  (categories, products, stocks, stock adjustments)
+     * - vcrpos_manage_customers
+     * - vcrpos_manage_sales     (POS, sales, accounting)
+     * - vcrpos_manage_settings
+     */
+    private static function setup_roles_and_caps()
+    {
+        $manager_caps = array(
+            'vcrpos_view_dashboard' => true,
+            'vcrpos_manage_products' => true,
+            'vcrpos_manage_customers' => true,
+            'vcrpos_manage_sales' => true,
+            'vcrpos_manage_settings' => true,
+        );
+
+        $cashier_caps = array(
+            'vcrpos_view_dashboard' => true,
+            'vcrpos_manage_products' => true,
+            'vcrpos_manage_customers' => true,
+            'vcrpos_manage_sales' => true,
+        );
+
+        // Set up the manager role with all POS capabilities.
+        if (!get_role('restaurant_manager')) {
+            add_role('restaurant_manager', __('Restaurant Manager', 'velvet-chili-restaurant-pos'), $manager_caps);
+        } else {
+            $role = get_role('restaurant_manager');
+            foreach ($manager_caps as $cap => $grant) {
+                $role->add_cap($cap);
+            }
+        }
+
+        // Set up the cashier role (no settings access).
+        if (!get_role('restaurant_cashier')) {
+            add_role('restaurant_cashier', __('Restaurant Cashier', 'velvet-chili-restaurant-pos'), $cashier_caps);
+        } else {
+            $role = get_role('restaurant_cashier');
+            foreach ($cashier_caps as $cap => $grant) {
+                $role->add_cap($cap);
+            }
+        }
+
+        // Grant all POS capabilities to administrators.
+        if ($admin = get_role('administrator')) {
+            foreach (array_merge($manager_caps, array('vcrpos_manage_settings' => true)) as $cap => $grant) {
+                $admin->add_cap($cap);
+            }
+        }
     }
 }

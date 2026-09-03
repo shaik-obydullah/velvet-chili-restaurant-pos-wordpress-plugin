@@ -315,4 +315,23 @@ class Velvet_Chili_Restaurant_POS_Helpers
             'tax_rate' => '0',
         );
     }
+
+    /**
+     * Check the current user has a POS capability.
+     *
+     * Falls back to 'manage_options' for backward compatibility so
+     * existing administrator users keep working even before roles are
+     * registered on activation.
+     *
+     * @since 1.0.0
+     * @param string $cap The capability to check (e.g. 'vcrpos_manage_sales').
+     * @return bool
+     */
+    public static function current_user_can($cap)
+    {
+        if (function_exists('current_user_can')) {
+            return current_user_can($cap) || current_user_can('manage_options');
+        }
+        return true;
+    }
 }

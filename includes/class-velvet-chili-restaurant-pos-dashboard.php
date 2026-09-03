@@ -268,6 +268,35 @@ class Velvet_Chili_Restaurant_POS_Dashboard
     }
 
     /**
+     * Get low and out of stock items with product details for alerts.
+     *
+     * @return array
+     */
+    private function get_low_stock_items()
+    {
+        $items = $this->wpdb->get_results(
+            "SELECT st.id, st.quantity, st.status, p.name
+             FROM {$this->table_stocks} st
+             LEFT JOIN {$this->table_products} p ON st.fk_product_id = p.id
+             WHERE st.status IN ('lowStock', 'outStock')
+             ORDER BY FIELD(st.status, 'outStock', 'lowStock'), st.quantity ASC"
+        );
+
+        if (!$items) {
+            return array();
+        }
+
+        return array_map(function ($item) {
+            return array(
+                'id' => intval($item->id),
+                'name' => $item->name,
+                'quantity' => intval($item->quantity),
+                'status' => $item->status,
+            );
+        }, $items);
+    }
+
+    /**
      * Get top selling products
      *
      * @param int $limit Number of products to return
@@ -327,12 +356,46 @@ class Velvet_Chili_Restaurant_POS_Dashboard
             'month_expense' => $this->get_month_expense(),
             'low_stock_count' => $this->get_low_stock_count(),
         );
+
+        $low_stock_items = $this->get_low_stock_items();
         ?>
 <div class="wrap">
     <h1 class="wp-heading-inline mb-3">
         <?php esc_html_e('Restaurant POS Dashboard', 'velvet-chili-restaurant-pos'); ?>
     </h1>
     <hr class="wp-header-end">
+
+    <?php if (!empty($low_stock_items)) : ?>
+        <?php
+        $out_of_stock = array_filter($low_stock_items, function ($item) {
+            return 'outStock' === $item['status'];
+        });
+        $low_items = array_filter($low_stock_items, function ($item) {
+            return 'lowStock' === $item['status'];
+        });
+        ?>
+        <div class="alert alert-warning mt-3">
+            <strong><?php esc_html_e('Stock Alert:', 'velvet-chili-restaurant-pos'); ?></strong>
+            <?php
+            if (!empty($out_of_stock)) {
+                printf(
+                    /* translators: %s: list of product names out of stock */
+                    esc_html__('%d item(s) out of stock: %s. ', 'velvet-chili-restaurant-pos'),
+                    count($out_of_stock),
+                    esc_html(implode(', ', array_column($out_of_stock, 'name')))
+                );
+            }
+            if (!empty($low_items)) {
+                printf(
+                    /* translators: %s: list of product names low on stock */
+                    esc_html__('%d item(s) low on stock: %s.', 'velvet-chili-restaurant-pos'),
+                    count($low_items),
+                    esc_html(implode(', ', array_column($low_items, 'name')))
+                );
+            }
+            ?>
+        </div>
+    <?php endif; ?>
 
     <!-- Main Metrics Grid -->
     <div class="row mb-4">

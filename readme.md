@@ -27,6 +27,7 @@ Complete restaurant Point of Sale (POS) with inventory, order management, and sa
   - Stock value tracking
   - Income and expense monitoring
   - Profit calculation
+  - Low-stock and out-of-stock alerts for quick reordering
 
 - **Inventory Management**
   - Categories Management: Organize products into categories with active/inactive status
@@ -51,6 +52,9 @@ Complete restaurant Point of Sale (POS) with inventory, order management, and sa
   - Complete sales history with filtering
   - Invoice generation with customizable templates
   - Print functionality
+  - **PDF invoice download** for completed orders
+  - **Cancel / refund** completed sales with automatic stock restoration and accounting entries
+  - **CSV export** of sales history (with search, date, order type, and status filters)
   - Sales status tracking (saved/completed)
 
 - **Accounting Module**
@@ -58,6 +62,13 @@ Complete restaurant Point of Sale (POS) with inventory, order management, and sa
   - Date-based filtering
   - Financial summaries
   - Manual accounting entries
+  - **CSV export** of accounting records (with date filters)
+
+- **Roles & Capabilities**
+  - Built-in **Restaurant Manager** role with full access
+  - Built-in **Restaurant Cashier** role (POS & sales without settings)
+  - Per-module capability checks (products, customers, sales, settings)
+  - Assign granular access to any WordPress user role
 
 - **Settings & Configuration**
   - Shop information (name, address, phone)
@@ -134,7 +145,13 @@ Yes! The plugin includes complete inventory management with stock tracking and a
 Yes, it supports **dine-in**, **takeaway**, and **pickup** orders with specific options for each type (table numbers for dine-in, addresses for takeaway, etc.).
 
 **Can I print receipts/invoices?**  
-Yes, the plugin includes professional receipt and invoice printing for completed orders with customizable shop information. You can print directly from the browser.
+Yes, the plugin includes professional receipt and invoice printing for completed orders with customizable shop information. You can print directly from the browser or **download the order as a PDF invoice** directly from the Sales page.
+
+**Can I cancel or refund a sale?**  
+Yes. Completed sales include a **Cancel / Refund** option that voids the sale, restores product stock levels, and records the refund as an accounting entry.
+
+**Can I export my sales or accounting data?**  
+Yes. Both the **Sales** and **Accounting** pages include CSV export buttons that respect your current filters (date range, search, order type, status, etc.).
 
 **Is customer data stored?**  
 Yes, customer information can be stored in the Customer Management section for repeat orders and better service. Customer emails must be unique to avoid duplicates.
@@ -152,7 +169,7 @@ Yes, the plugin automatically tracks sales income and creates accounting entries
 Go to **Restaurant POS → Dashboard** for an overview of today's and monthly sales, income, expenses, and profits. The Sales section provides detailed transaction history.
 
 **Can multiple users access the POS?**  
-Yes, any WordPress user with the `manage_options` capability (typically Administrators) can access and use the POS system.
+Yes. Administrators and users with the corresponding `vcrpos_*` capabilities can access the POS. The plugin ships with two built-in roles — **Restaurant Manager** (full access) and **Restaurant Cashier** (POS and sales, without settings) — and you can assign access to any WordPress user role.
 
 **Is the plugin translation-ready?**  
 Yes, the plugin is fully translation-ready and includes .pot file for translators. Text domain: `velvet-chili-restaurant-pos`.
@@ -175,6 +192,15 @@ Yes, the plugin is fully translation-ready and includes .pot file for translator
 ---
 
 ## Changelog
+
+### 1.1.0
+
+- **New:** Roles & capabilities — added built-in `restaurant_manager` and `restaurant_cashier` roles plus per-module capabilities (`vcrpos_view_dashboard`, `vcrpos_manage_products`, `vcrpos_manage_customers`, `vcrpos_manage_sales`, `vcrpos_manage_settings`)
+- **New:** Low-stock and out-of-stock alerts on the Dashboard
+- **New:** Cancel / refund completed sales with automatic stock restoration and accounting entries
+- **New:** CSV export for Sales and Accounting (respects current filters)
+- **New:** PDF invoice download for completed orders
+- **Fix:** Correct uninstall cleanup (`vcrpos_*` options and `velvet_chili_*` tables); removed forced global `WP_DEBUG` constants; fixed `register_setting` deprecation warning
 
 ### 1.0.0
 
