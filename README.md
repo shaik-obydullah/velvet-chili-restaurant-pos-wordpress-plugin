@@ -1,38 +1,14 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/WordPress-7.1%2B-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress 7.1+"/>
-  <img src="https://img.shields.io/badge/PHP-8.0%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.0+"/>
-  <img src="https://img.shields.io/badge/MySQL-5.6%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 5.6+"/>
-  <img src="https://img.shields.io/badge/Stable-1.0.0-27AE60?style=for-the-badge" alt="Stable 1.0.0"/>
-  <img src="https://img.shields.io/badge/License-GPLv2%20or%20later-6e4b3a?style=for-the-badge" alt="License GPLv2"/>
-</p>
+# 🍔 Velvet Chili Restaurant POS
 
-<h1 align="center">🍔 Velvet Chili Restaurant POS</h1>
+![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
+![WordPress](https://img.shields.io/badge/WordPress-7.2-21759B?logo=wordpress&logoColor=white)
+![License](https://img.shields.io/badge/License-GPLv2-orange)
+![Version](https://img.shields.io/badge/Version-1.0.0-informational)
 
-<p align="center">
-  <b>Complete restaurant Point of Sale (POS)</b> with inventory, order management, and sales tracking for food businesses.
-</p>
+Complete restaurant Point of Sale (POS) with inventory, order management, and sales tracking for food businesses.
 
----
-
-## Requirements
-
-| Requirement | Minimum |
-|-------------|---------|
-| 🟢 **WordPress** | 7.1 or higher |
-| 🟢 **PHP** | 8.0 or higher (recommended 8.0+) |
-| 🟢 **MySQL** | 5.6 or higher / MariaDB 10.0+ |
-| 🟢 **Browser** | Modern browser (Chrome, Firefox, Edge, Safari) |
-
-**Contributors:** obydullah  
-**Donate link:** https://obydullah.com  
-**Tags:** point of sale, orders, sales, inventory, takeaway  
-**Requires at least:** 5.0  
-**Tested up to:** 7.0  
-**Stable tag:** 1.0.0  
-**License:** GPLv2 or later  
-**License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
-**Text Domain:** velvet-chili-restaurant-pos  
-**Domain Path:** /languages
+- **Version:** 1.0.0
+- **Requires:** WordPress 6.5+, PHP 8.0+
 
 ---
 
@@ -112,48 +88,6 @@
 - Any food service business
 - Small to medium-sized food establishments
 
-### Requirements
-
-- WordPress 5.0 or higher
-- PHP 7.4 or higher (recommended PHP 8.0+)
-- MySQL 5.6 or higher / MariaDB 10.0 or higher
-- WordPress Administrator access for setup
-
----
-
-## Installation
-
-### Minimum Requirements
-
-- WordPress 5.0 or higher
-- PHP 7.4 or higher
-- MySQL 5.6 or higher
-
-### Automatic Installation
-
-1. Navigate to **Plugins → Add New** in your WordPress admin
-2. Search for "Velvet Chili Restaurant POS"
-3. Click **Install Now**
-4. Click **Activate**
-
-### Manual Installation
-
-1. Download the plugin ZIP file
-2. Go to **Plugins → Add New** in your WordPress admin
-3. Click **Upload Plugin** and select the ZIP file
-4. Click **Install Now** and then **Activate**
-
-### Setup
-
-1. After activation, go to **Restaurant POS** in your WordPress admin menu
-2. Start by configuring your shop settings in **Restaurant POS → Settings**
-3. Add your product categories in **Restaurant POS → Categories**
-4. Add your menu items in **Restaurant POS → Products**
-5. Set up your initial stock in **Restaurant POS → Stocks**
-6. You're ready to start taking orders in **Restaurant POS → POS**
-
----
-
 ## Frequently Asked Questions
 
 **How do I add menu items?**  
@@ -197,31 +131,7 @@ Yes, the plugin is fully translation-ready and includes .pot file for translator
 
 ---
 
-## Screenshots
-
-1. Dashboard Overview – Main admin dashboard displaying key business metrics and summaries.
-2. Product Categories – Create and manage product categories for better menu organization.
-3. Product Management – Add, edit, and organize menu items with categories.
-4. Stock Management – Monitor product stock levels and inventory availability.
-5. Stock Adjustment – Adjust stock quantities manually with reason tracking.
-6. Customer Management – Manage customer records, contact details.
-7. POS Interface – Point of Sale screen with product grid, cart, and order panel.
-8. Sales History – View, search, and filter completed sales with receipt printing options.
-9. Accounting Module – Track income, expenses, and overall financial summaries.
-10. Settings Panel – Configure taxes, receipts, and system preferences.
-
----
-
 ## Changelog
-
-### 1.1.0
-
-- **New:** Roles & capabilities — added built-in `restaurant_manager` and `restaurant_cashier` roles plus per-module capabilities (`vcrpos_view_dashboard`, `vcrpos_manage_products`, `vcrpos_manage_customers`, `vcrpos_manage_sales`, `vcrpos_manage_settings`)
-- **New:** Low-stock and out-of-stock alerts on the Dashboard
-- **New:** Cancel / refund completed sales with automatic stock restoration and accounting entries
-- **New:** CSV export for Sales and Accounting (respects current filters)
-- **New:** PDF invoice download for completed orders
-- **Fix:** Correct uninstall cleanup (`vcrpos_*` options and `velvet_chili_*` tables); removed forced global `WP_DEBUG` constants; fixed `register_setting` deprecation warning
 
 ### 1.0.0
 
